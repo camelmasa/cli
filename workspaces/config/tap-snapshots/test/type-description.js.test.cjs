@@ -344,6 +344,10 @@ Object {
     null,
     "numeric value",
   ],
+  "min-release-age-exclude": Array [
+    Function String(),
+    Function Array(),
+  ],
   "name": Array [
     null,
     Function String(),

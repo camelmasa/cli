@@ -4460,3 +4460,32 @@ t.test('installLinks behavior with project-internal file dependencies', async t 
     t.equal(edgeToA.to, packageA, 'the edge from b should point to package a')
   })
 })
+
+t.test('min-release-age-exclude skips before filter for excluded packages', async t => {
+  const path = t.testdir({
+    'package.json': JSON.stringify({
+      dependencies: {
+        '@isaacs/testing-bundle-dupes-a': '2',
+        '@isaacs/testing-bundle-dupes-b': '2',
+      },
+    }),
+  })
+
+  createRegistry(t, true)
+
+  // before is set to a date between b@2.0.0 and b@2.1.0 publish times,
+  // but b is excluded from the policy so it should still get 2.1.0
+  const tree = await buildIdeal(path, {
+    before: new Date('2021-04-23T16:24:00Z'),
+    minReleaseAgeExclude: ['@isaacs/testing-bundle-dupes-b'],
+  })
+
+  const a = tree.children.get('@isaacs/testing-bundle-dupes-a')
+  const b = tree.children.get('@isaacs/testing-bundle-dupes-b')
+
+  // a is NOT excluded, so before filter applies
+  t.equal(a.version, '2.0.0', 'non-excluded package respects before filter')
+
+  // b IS excluded, so before filter does not apply - gets latest 2.x
+  t.equal(b.version, '2.1.0', 'excluded package ignores before filter')
+})

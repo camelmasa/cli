@@ -1370,6 +1370,21 @@ const definitions = {
       }
     },
   }),
+  'min-release-age-exclude': new Definition('min-release-age-exclude', {
+    default: [],
+    type: [String, Array],
+    description: `
+      A list of package names to exclude from the \`min-release-age\`
+      policy. When a package name matches an entry in this list, the
+      min-release-age filter will not apply to that package, allowing
+      any version to be installed regardless of its publish date.
+
+      This is useful when certain trusted packages (e.g., internally
+      maintained ones) need immediate updates while still enforcing
+      the policy for third-party dependencies.
+    `,
+    flatten,
+  }),
   'node-gyp': new Definition('node-gyp', {
     default: (() => {
       try {

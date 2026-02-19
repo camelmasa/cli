@@ -1203,6 +1203,15 @@ This is a one-time fix-up, please be patient...
       avoid: this.#avoidRange(spec.name),
       fullMetadata: true,
     }
+
+    // If this package is excluded from the min-release-age policy,
+    // remove the before filter so any version can be resolved.
+    if (options.before
+      && options.minReleaseAgeExclude?.length
+      && options.minReleaseAgeExclude.includes(spec.name)) {
+      options.before = null
+    }
+
     // get the intended spec and stored metadata from yarn.lock file,
     // if available and valid.
     spec = this.idealTree.meta.checkYarnLock(spec, options)

@@ -1794,3 +1794,24 @@ t.test('before and min-release-age', async t => {
   // Simple gut check to make sure we didn't do + instead of -
   t.ok(config.flat.before < Date.now(), 'before date is in the past not the future')
 })
+
+t.test('min-release-age-exclude', async t => {
+  const path = t.testdir()
+  const config = new Config({
+    npmPath: `${path}/npm`,
+    env: {},
+    argv: [process.execPath, __filename,
+      '--min-release-age', '30',
+      '--min-release-age-exclude', '@myorg/foo',
+      '--min-release-age-exclude', 'bar',
+    ],
+    cwd: path,
+    definitions,
+    shorthands,
+    flatten,
+  })
+  await config.load()
+  t.ok(config.flat.before < Date.now(), 'before date is in the past')
+  t.strictSame(config.flat.minReleaseAgeExclude,
+    ['@myorg/foo', 'bar'], 'exclude list is set')
+})
